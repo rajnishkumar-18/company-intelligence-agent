@@ -1,0 +1,14 @@
+name: Autonomous Company Intelligence Scheduler
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake up app and trigger pipeline
+        run: |
+          curl --fail --retry 3 --retry-delay 15 -X POST "${{ secrets.SPACE_URL }}/api/run"

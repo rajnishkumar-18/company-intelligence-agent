@@ -5,7 +5,7 @@
 ![Playwright](https://img.shields.io/badge/Playwright-Chromium-2EAD33?logo=playwright&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Neon-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-3.5%20Flash%20Lite-8E75B2?logo=googlegemini&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Hugging%20Face%20Spaces-2496ED?logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Deployed%20on-Render%20(Docker)-46E3B7?logo=render&logoColor=black)
 
 An end-to-end automated B2B company intelligence and qualification pipeline. It reads target companies from a Google Sheet, enriches each company with live multi-source public signals (headless browser scraping, Google News RSS, and GitHub API), persists normalized records in Neon PostgreSQL, evaluates automation partnership fit using a strictly grounded Gemini LLM judge, and syncs structured verdicts back to both Google Sheets and a live web dashboard.
 
@@ -223,22 +223,37 @@ python -m pytest -v
 
 ---
 
-## Deployment (Hugging Face Spaces + GitHub Scheduler)
+## Cloud Deployment (Render)
 
-1. Create a new **Docker (Blank)** Space on [Hugging Face Spaces](https://huggingface.co/new-space).
-2. In **Space Settings → Variables and secrets**, add these 4 secrets:
-   - `DATABASE_URL`
-   - `GEMINI_API_KEY`
-   - `GOOGLE_SHEET_ID`
-   - `GOOGLE_SERVICE_ACCOUNT_JSON` *(paste the full raw JSON content of `service_account.json`)*
-3. Upload `Dockerfile`, `requirements.txt`, and the `app/` directory to the Space (keep the Space's auto-generated `README.md` metadata intact).
-4. In your GitHub repository, go to **Settings → Secrets and variables → Actions** and add:
-   - `SPACE_URL` = `https://<your-hf-username>-company-intelligence-agent.hf.space` (no trailing slash)
-5. Trigger **Actions → Autonomous Company Intelligence Scheduler → Run workflow** to verify live execution.
+This service is deployed on **Render's Free Web Service tier** using a containerized Docker runtime (`python:3.11-slim`) with headless Playwright Chromium support (`libatomic1` pre-installed for the Playwright Node driver).
 
+### 1. Render Service Configuration
+- **Runtime:** Docker (`Dockerfile` in repository root)
+- **Branch:** `main` (auto-deploy enabled on push)
+- **Instance Type:** Free (`0.1 CPU`, `512 MB RAM`)
+
+### 2. Required Environment Variables (Render Dashboard)
+Configure the following 5 keys under **Environment Variables** in Render (keep `.env` and `service_account.json` excluded from Git):
+
+| Variable | Description |
+| :--- | :--- |
+| `PORT` | `7860` (bound by `uvicorn` inside the container) |
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `GEMINI_API_KEY` | Google Gemini API key for grounded LLM evaluation |
+| `GOOGLE_SHEET_ID` | Target Google Sheet ID for reading companies and syncing verdicts |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Full JSON credentials for the Google Service Account |
+
+### 3. Autonomous Scheduling & CI (GitHub Actions)
+- **CI Pipeline (`.github/workflows/ci.yml`):** Automatically runs `ruff` linting and `pytest` unit tests on every push to `main`.
+- **Autonomous Scheduler:** Triggers the live `/api/run` endpoint on a recurring schedule using the `SPACE_URL` repository secret (`Settings` -> `Secrets and variables` -> `Actions`), set to:
+  ```text
+  [https://company-intelligence-agent-s0jv.onrender.com](https://company-intelligence-agent-s0jv.onrender.com)
 ---
 
 ## Security Notes
 
 - `.env` and `service_account.json` are excluded via `.gitignore` and never committed to source control.
 - Production containers run as non-root user (`uid 1000`) with Chromium binaries pre-installed at `/ms-playwright`.
+
+## Note on Render Free Tier: 
+Free instances automatically spin down after periods of inactivity. The first request after an idle period may take 30–50 seconds while the container wakes up.

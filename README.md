@@ -9,9 +9,9 @@
 
 An end-to-end automated B2B company intelligence and qualification pipeline. It reads target companies from a Google Sheet, enriches each company with live multi-source public signals (headless browser scraping, Google News RSS, and GitHub API), persists normalized records in Neon PostgreSQL, evaluates automation partnership fit using a strictly grounded Gemini LLM judge, and syncs structured verdicts back to both Google Sheets and a live web dashboard.
 
-> **Live Links** *(update after deployment)*
-> - **Live Dashboard:** `https://YOUR_HF_USERNAME-company-intelligence-agent.hf.space`
-> - **Interactive API Docs (Swagger):** `https://YOUR_HF_USERNAME-company-intelligence-agent.hf.space/docs`
+> **Live Links**
+> - **Live Dashboard:** https://company-intelligence-agent-s0jv.onrender.com
+> - **Interactive API Docs (Swagger):** https://company-intelligence-agent-s0jv.onrender.com/docs
 
 ---
 

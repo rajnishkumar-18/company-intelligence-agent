@@ -19,4 +19,4 @@ jobs:
       - name: Run Ruff linter
         run: ruff check app tests
       - name: Run Pytest
-        run: pytest -v
+        run: python -m pytest -v
